@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Seed Firebase - Order Up</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; padding: 2rem; max-width: 600px; margin: 0 auto; }
+    button { background: #2563eb; color: white; border: none; padding: 1rem 1.5rem; border-radius: 8px; font-size: 1rem; cursor: pointer; width: 100%; margin-top: 1rem; }
+    button:disabled { background: #93c5fd; cursor: not-allowed; }
+    #status { margin-top: 1rem; line-height: 1.6; color: #333; }
+    .success { color: #16a34a; }
+    .error { color: #dc2626; }
+    .working { color: #2563eb; }
+  </style>
+</head>
+<body>
+  <h1>Seed Firebase Database</h1>
+  <p>This will add food categories and products to your Firestore database.</p>
+  <button id="seedBtn" onclick="seedData()">Populate Database with Food</button>
+  <div id="status"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCNnUQFChQjZ7lisSiDbcokRuswIH5BZis",
+      authDomain: "order-up-92a1a.firebaseapp.com",
+      projectId: "order-up-92a1a",
+      storageBucket: "order-up-92a1a.firebasestorage.app",
+      messagingSenderId: "796235784026",
+      appId: "1:796235784026:web:0a944354fbaf416a299d63"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const status = document.getElementById('status');
+    const btn = document.getElementById('seedBtn');
+
+    function log(msg, type = 'working') {
+      const div = document.createElement('div');
+      div.className = type;
+      div.textContent = msg;
+      status.appendChild(div);
+      status.scrollTop = status.scrollHeight;
+    }
+
+    async function seedData() {
+      btn.disabled = true;
+      status.innerHTML = '';
+
+      try {
+        // === CATEGORIES ===
+        log('Adding categories...');
+        const categories = [
+          { id: 'burgers', name: 'Burgers', order: 1 },
+          { id: 'pizza', name: 'Pizza', order: 2 },
+          { id: 'chinese', name: 'Chinese', order: 3 },
+          { id: 'indian', name: 'Indian', order: 4 },
+          { id: 'sandwiches', name: 'Sandwiches', order: 5 },
+          { id: 'desserts', name: 'Desserts', order: 6 },
+          { id: 'drinks', name: 'Drinks', order: 7 },
+        ];
+
+        for (const cat of categories) {
+          await db.collection('categories').doc(cat.id).set({
+            name: cat.name,
+            order: cat.order,
+          });
+          log(`  Added category: ${cat.name}`, 'working');
+        }
+
+        // === PRODUCTS ===
+        log('Adding products...');
+
+        const products = [
+          // Burgers
+          {
+            id: 'burger-1',
+            name: 'Classic Cheeseburger',
+            description: 'Juicy beef patty with melted cheddar, lettuce, tomato, and special sauce',
+            price: 8.99,
+            imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400',
+            category: 'burgers',
+            isPopular: true,
+            preparationTime: 15,
+            rating: 4.8,
+            reviewCount: 124,
+            tags: ['beef', 'cheese', 'classic'],
+            isAvailable: true,
+          },
+          {
+            id: 'burger-2',
+            name: 'Double Bacon Burger',
+            description: 'Two beef patties with crispy bacon, cheddar cheese, and BBQ sauce',
+            price: 12.99,
+            imageUrl: 'https://images.unsplash.com/photo-1553979459-d22d9ba7433b?w=400',
+            category: 'burgers',
+            isPopular: true,
+            preparationTime: 18,
+            rating: 4.9,
+            reviewCount: 89,
+            tags: ['beef', 'bacon', 'double'],
+            isAvailable: true,
+          },
+          {
+            id: 'burger-3',
+            name: 'Chicken Burger',
+            description: 'Grilled chicken breast with lettuce, mayo, and pickles',
+            price: 9.99,
+            imageUrl: 'https://images.unsplash.com/photo-1605623677959-0e1f3e0a94d4?w=400',
+            category: 'burgers',
+            isPopular: false,
+            preparationTime: 15,
+            rating: 4.6,
+            reviewCount: 67,
+            tags: ['chicken', 'grilled'],
+            isAvailable: true,
+          },
+          {
+            id: 'burger-4',
+            name: 'Veggie Burger',
+            description: 'Plant-based patty with avocado, tomato, and vegan mayo',
+            price: 10.99,
+            imageUrl: 'https://images.unsplash.com/photo-1529461871419-9b7251270e57?w=400',
+            category: 'burgers',
+            isPopular: false,
+            preparationTime: 15,
+            rating: 4.5,
+            reviewCount: 45,
+            tags: ['vegetarian', 'plant-based'],
+            isAvailable: true,
+          },
+
+          // Pizza
+          {
+            id: 'pizza-1',
+            name: 'Margherita Pizza',
+            description: 'Fresh mozzarella, tomato sauce, and basil on a crispy crust',
+            price: 11.99,
+            imageUrl: 'https://images.unsplash.com/photo-1604068549067-e5690328341e?w=400',
+            category: 'pizza',
+            isPopular: true,
+            preparationTime: 20,
+            rating: 4.7,
+            reviewCount: 156,
+            tags: ['vegetarian', 'classic'],
+            isAvailable: true,
+          },
+          {
+            id: 'pizza-2',
+            name: 'Pepperoni Pizza',
+            description: 'Spicy pepperoni with mozzarella cheese and tomato sauce',
+            price: 13.99,
+            imageUrl: 'https://images.unsplash.com/photo-1574106981087-7196405f699c?w=400',
+            category: 'pizza',
+            isPopular: true,
+            preparationTime: 20,
+            rating: 4.8,
+            reviewCount: 203,
+            tags: ['pepperoni', 'meat'],
+            isAvailable: true,
+          },
+          {
+            id: 'pizza-3',
+            name: 'BBQ Chicken Pizza',
+            description: 'Grilled chicken, BBQ sauce, red onions, and mozzarella',
+            price: 14.99,
+            imageUrl: 'https://images.unsplash.com/photo-1565299624324-3e291c7b95e7?w=400',
+            category: 'pizza',
+            isPopular: false,
+            preparationTime: 22,
+            rating: 4.6,
+            reviewCount: 78,
+            tags: ['chicken', 'bbq'],
+            isAvailable: true,
+          },
+          {
+            id: 'pizza-4',
+            name: 'Veggie Supreme Pizza',
+            description: 'Bell peppers, onions, mushrooms, olives, and mozzarella',
+            price: 13.49,
+            imageUrl: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400',
+            category: 'pizza',
+            isPopular: false,
+            preparationTime: 20,
+            rating: 4.5,
+            reviewCount: 92,
+            tags: ['vegetarian'],
+            isAvailable: true,
+          },
+
+          // Chinese
+          {
+            id: 'chinese-1',
+            name: 'Kung Pao Chicken',
+            description: 'Stir-fried chicken with peanuts, vegetables, and spicy sauce',
+            price: 12.99,
+            imageUrl: 'https://images.unsplash.com/photo-1626084574703-496933607265?w=400',
+            category: 'chinese',
+            isPopular: true,
+            preparationTime: 25,
+            rating: 4.7,
+            reviewCount: 134,
+            tags: ['chicken', 'spicy'],
+            isAvailable: true,
+          },
+          {
+            id: 'chinese-2',
+            name: 'Beef and Broccoli',
+            description: 'Tender beef strips with fresh broccoli in brown sauce',
+            price: 13.49,
+            imageUrl: 'https://images.unsplash.com/photo-1605114390783-747b998a4b0e?w=400',
+            category: 'chinese',
+            isPopular: true,
+            preparationTime: 25,
+            rating: 4.6,
+            reviewCount: 98,
+            tags: ['beef'],
+            isAvailable: true,
+          },
+          {
+            id: 'chinese-3',
+            name: 'Sweet and Sour Pork',
+            description: 'Crispy pork with bell peppers, pineapple, and sweet sour sauce',
+            price: 12.49,
+            imageUrl: 'https://images.unsplash.com/photo-1605086976667-99a780e5accc?w=400',
+            category: 'chinese',
+            isPopular: false,
+            preparationTime: 25,
+            rating: 4.5,
+            reviewCount: 67,
+            tags: ['pork', 'sweet'],
+            isAvailable: true,
+          },
+          {
+            id: 'chinese-4',
+            name: 'Vegetable Fried Rice',
+            description: 'Wok-fried rice with mixed vegetables and soy sauce',
+            price: 8.99,
+            imageUrl: 'https://images.unsplash.com/photo-1603894602313-077991725972?w=400',
+            category: 'chinese',
+            isPopular: false,
+            preparationTime: 15,
+            rating: 4.4,
+            reviewCount: 56,
+            tags: ['vegetarian', 'rice'],
+            isAvailable: true,
+          },
+
+          // Indian
+          {
+            id: 'indian-1',
+            name: 'Butter Chicken',
+            description: 'Tender chicken in rich tomato butter cream sauce',
+            price: 14.99,
+            imageUrl: 'https://images.unsplash.com/photo-1603046204763-0282f7137f14?w=400',
+            category: 'indian',
+            isPopular: true,
+            preparationTime: 30,
+            rating: 4.8,
+            reviewCount: 145,
+            tags: ['chicken', 'creamy'],
+            isAvailable: true,
+          },
+          {
+            id: 'indian-2',
+            name: 'Paneer Tikka Masala',
+            description: 'Grilled paneer cubes in spiced tomato gravy',
+            price: 13.49,
+            imageUrl: 'https://images.unsplash.com/photo-1591706839085-3077e20e27d4?w=400',
+            category: 'indian',
+            isPopular: true,
+            preparationTime: 30,
+            rating: 4.7,
+            reviewCount: 89,
+            tags: ['vegetarian', 'paneer'],
+            isAvailable: true,
+          },
+          {
+            id: 'indian-3',
+            name: 'Chicken Biryani',
+            description: 'Fragrant basmati rice with chicken and aromatic spices',
+            price: 13.99,
+            imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4da44?w=400',
+            category: 'indian',
+            isPopular: false,
+            preparationTime: 35,
+            rating: 4.6,
+            reviewCount: 112,
+            tags: ['chicken', 'rice'],
+            isAvailable: true,
+          },
+          {
+            id: 'indian-4',
+            name: 'Dal Makhani',
+            description: 'Slow-cooked black lentils in creamy butter sauce',
+            price: 10.99,
+            imageUrl: 'https://images.unsplash.com/photo-1603894584273-733868da42ff?w=400',
+            category: 'indian',
+            isPopular: false,
+            preparationTime: 30,
+            rating: 4.5,
+            reviewCount: 73,
+            tags: ['vegetarian', 'lentils'],
+            isAvailable: true,
+          },
+
+          // Sandwiches
+          {
+            id: 'sandwich-1',
+            name: 'Club Sandwich',
+            description: 'Triple-decker with turkey, bacon, lettuce, tomato, and mayo',
+            price: 10.99,
+            imageUrl: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400',
+            category: 'sandwiches',
+            isPopular: true,
+            preparationTime: 10,
+            rating: 4.6,
+            reviewCount: 91,
+            tags: ['turkey', 'bacon'],
+            isAvailable: true,
+          },
+          {
+            id: 'sandwich-2',
+            name: 'Grilled Cheese',
+            description: 'Classic grilled cheese with cheddar and American cheese',
+            price: 7.99,
+            imageUrl: 'https://images.unsplash.com/photo-1533125677027-1d8669a242d7?w=400',
+            category: 'sandwiches',
+            isPopular: false,
+            preparationTime: 8,
+            rating: 4.5,
+            reviewCount: 68,
+            tags: ['vegetarian', 'cheese'],
+            isAvailable: true,
+          },
+
+          // Desserts
+          {
+            id: 'dessert-1',
+            name: 'Chocolate Brownie',
+            description: 'Warm fudgy brownie with vanilla ice cream',
+            price: 6.99,
+            imageUrl: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400',
+            category: 'desserts',
+            isPopular: true,
+            preparationTime: 5,
+            rating: 4.9,
+            reviewCount: 178,
+            tags: ['chocolate', 'dessert'],
+            isAvailable: true,
+          },
+          {
+            id: 'dessert-2',
+            name: 'New York Cheesecake',
+            description: 'Creamy cheesecake with graham cracker crust',
+            price: 7.99,
+            imageUrl: 'https://images.unsplash.com/photo-1533234339877-d332e56680c7?w=400',
+            category: 'desserts',
+            isPopular: true,
+            preparationTime: 5,
+            rating: 4.8,
+            reviewCount: 134,
+            tags: ['cheesecake', 'dessert'],
+            isAvailable: true,
+          },
+
+          // Drinks
+          {
+            id: 'drink-1',
+            name: 'Fresh Lemonade',
+            description: 'Freshly squeezed lemonade with mint',
+            price: 3.99,
+            imageUrl: 'https://images.unsplash.com/photo-1562002972902-a71433aa093f?w=400',
+            category: 'drinks',
+            isPopular: true,
+            preparationTime: 3,
+            rating: 4.7,
+            reviewCount: 89,
+            tags: ['lemonade', 'refreshing'],
+            isAvailable: true,
+          },
+          {
+            id: 'drink-2',
+            name: 'Iced Coffee',
+            description: 'Cold brew coffee with milk and ice',
+            price: 4.99,
+            imageUrl: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400',
+            category: 'drinks',
+            isPopular: false,
+            preparationTime: 3,
+            rating: 4.6,
+            reviewCount: 67,
+            tags: ['coffee', 'cold'],
+            isAvailable: true,
+          },
+        ];
+
+        for (const product of products) {
+          await db.collection('products').doc(product.id).set(product);
+          log(`  Added: ${product.name} (\$${product.price})`, 'working');
+        }
+
+        log('', 'success');
+        log('Done! Your database now has ' + categories.length + ' categories and ' + products.length + ' products.', 'success');
+        log('Refresh your app to see the food!', 'success');
+
+      } catch (e) {
+        log('Error: ' + e, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

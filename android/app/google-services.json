@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "796235784026",
+    "project_id": "order-up-92a1a",
+    "storage_bucket": "order-up-92a1a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:796235784026:android:7166a856dbb25192299d63",
+        "android_client_info": {
+          "package_name": "com.orderup.order_up"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCMZoiRbFdq22Y80ZdZCBIM8c9sV7aDCjk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
