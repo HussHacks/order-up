@@ -1,57 +1,66 @@
 @echo off
-setlocal
+setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-if not exist "pubspec.yaml" (
-  echo Error: run_on_pc_and_phone.bat must stay in the Flutter project folder.
-  pause
-  exit /b 1
-)
+echo ==========================================
+echo   Order Up - Flutter Web Server
+echo ==========================================
+echo.
 
-where.exe flutter >nul 2>nul
+REM Check if Flutter is available
+where flutter >nul 2>nul
 if errorlevel 1 (
-  if exist "C:\flutter\bin\flutter.bat" (
-    set "FLUTTER=C:\flutter\bin\flutter.bat"
-  ) else (
-    echo Error: Flutter was not found on PATH or at C:\flutter\bin\flutter.bat.
+    echo Error: Flutter is not installed or not on your PATH.
+    echo Please install Flutter and add it to your PATH, then try again.
+    echo.
     pause
     exit /b 1
-  )
-) else (
-  set "FLUTTER=flutter"
 )
 
-for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Any, 0); $listener.Start(); $port = $listener.LocalEndpoint.Port; $listener.Stop(); $port"`) do set "PORT=%%P"
-if not defined PORT (
-  echo Error: could not find an available port.
-  pause
-  exit /b 1
-)
-
-for /f "usebackq delims=" %%I in (`powershell -NoProfile -Command "$config = Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.IPv4Address } | Select-Object -First 1; if ($config) { $config.IPv4Address[0].IPAddress }"`) do set "PHONE_IP=%%I"
-if not defined PHONE_IP set "PHONE_IP=YOUR_PC_WIFI_IP"
-
-echo Starting the Flutter web server on port %PORT%...
-start "Order Up Web Server" cmd /k "cd /d ""%~dp0"" && ""%FLUTTER%"" run -d web-server --web-hostname 0.0.0.0 --web-port %PORT%"
-
-set /a WAIT_COUNT=0
-:wait_for_server
-powershell -NoProfile -Command "try { $response = Invoke-WebRequest -Uri 'http://127.0.0.1:%PORT%/' -TimeoutSec 2 -UseBasicParsing; if ($response.StatusCode -eq 200) { exit 0 } } catch {}; exit 1" >nul 2>nul
-if not errorlevel 1 goto server_ready
-set /a WAIT_COUNT+=1
-if %WAIT_COUNT% GEQ 300 (
-  echo Error: the app did not start within 10 minutes.
-  echo Check the Order Up Web Server window for the Flutter error.
-  pause
-  exit /b 1
-)
-timeout /t 2 /nobreak >nul
-goto wait_for_server
-
-:server_ready
+echo [1/4] Flutter found. Starting web server...
 echo.
-echo On this PC: http://127.0.0.1:%PORT%
-echo On your phone, on the same Wi-Fi: http://%PHONE_IP%:%PORT%
+
+REM Start Flutter web server on port 8080 in a new window
+start "Order Up Server" cmd /k "flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8080"
+
+REM Wait for the server to be ready (up to 10 minutes)
+echo [2/4] Waiting for server to start (this may take a few minutes on first run)...
+set /a count=0
+:waitloop
+timeout /t 5 /nobreak >nul
+set /a count+=1
+
+REM Check if the server is responding
+powershell -NoProfile -Command "try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8080/' -TimeoutSec 3 -UseBasicParsing; if ($r.StatusCode -eq 200) { exit 0 } } catch {}; exit 1" >nul 2>nul
+if errorlevel 0 goto serverready
+
+if %count% GEQ 120 goto timeout
+goto waitloop
+
+:serverready
 echo.
-start "" "http://127.0.0.1:%PORT%"
+echo [3/4] Server is running!
+echo.
+echo On this PC: http://127.0.0.1:8080
+echo.
+REM Get the PC's WiFi IP address for phone access
+for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr "IPv4"') do set "IP=%%a"
+set "IP=!IP: =!"
+if not defined IP set "IP=YOUR_WIFI_IP"
+echo On your phone (same WiFi): http://!IP!:8080
+echo.
+echo [4/4] Opening app in your browser...
+start "" "http://127.0.0.1:8080"
+echo.
+echo The server window will stay open. Close it when you are done.
 pause
+goto end
+
+:timeout
+echo.
+echo Error: Server did not start within 10 minutes.
+echo Check the "Order Up Server" window for errors.
+pause
+
+:end
+endlocal
