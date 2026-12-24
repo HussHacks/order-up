@@ -39,8 +39,8 @@ set /a WAIT_COUNT=0
 powershell -NoProfile -Command "try { $response = Invoke-WebRequest -Uri 'http://127.0.0.1:%PORT%/' -TimeoutSec 2 -UseBasicParsing; if ($response.StatusCode -eq 200) { exit 0 } } catch {}; exit 1" >nul 2>nul
 if not errorlevel 1 goto server_ready
 set /a WAIT_COUNT+=1
-if %WAIT_COUNT% GEQ 90 (
-  echo Error: the app did not start within 3 minutes.
+if %WAIT_COUNT% GEQ 300 (
+  echo Error: the app did not start within 10 minutes.
   echo Check the Order Up Web Server window for the Flutter error.
   pause
   exit /b 1
